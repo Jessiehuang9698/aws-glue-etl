@@ -78,14 +78,14 @@ locals {
 }
 
 resource "aws_s3_object" "marker" {
-  for_each = local.prefixes
+  for_each = var.atlas_only ? toset([]) : local.prefixes
   bucket   = aws_s3_bucket.lake.id
   key      = "${each.key}/"
   content  = ""
 }
 
 resource "aws_glue_catalog_database" "layer" {
-  for_each   = local.layers
+  for_each   = var.atlas_only ? toset([]) : local.layers
   catalog_id = data.aws_caller_identity.current.account_id
   name       = "dev_broker_${each.key}_db"
   tags       = local.tags
@@ -95,6 +95,7 @@ resource "aws_glue_catalog_database" "layer" {
 }
 
 resource "aws_athena_workgroup" "dev" {
+  count         = var.atlas_only ? 0 : 1
   name          = "dev_broker_workgroup"
   force_destroy = false
   tags          = local.tags

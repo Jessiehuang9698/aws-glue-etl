@@ -17,14 +17,14 @@ locals {
 }
 
 resource "aws_iam_role" "dev" {
-  for_each           = { for k, role in local.roles : k => role if k == "publisher" }
+  for_each           = { for k, role in local.roles : k => role if !var.atlas_only && k == "publisher" }
   name               = each.value.name
   tags               = local.tags
   assume_role_policy = jsonencode({ Version = "2012-10-17", Statement = [local.glue_trust] })
 }
 
 resource "aws_iam_role_policy" "dev" {
-  for_each = local.roles
+  for_each = { for k, role in local.roles : k => role if !var.atlas_only }
   name     = "dev_broker_${each.key}_access"
   role     = each.key == "runtime" ? data.aws_iam_role.runtime.name : aws_iam_role.dev[each.key].id
   policy = jsonencode({ Version = "2012-10-17", Statement = concat([

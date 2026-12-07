@@ -1,8 +1,4 @@
 # Offline plan tests (Terraform CLI >= 1.7); no AWS credentials or calls.
-variables {
-  runtime_role_name    = "dev_broker_etl_runtime"
-  deployment_role_name = "dev_broker_etl_deploy"
-}
 mock_provider "aws" {
   mock_data "aws_iam_role" {
     defaults = { arn = "arn:aws:iam::730335571595:role/dev_broker_etl_runtime" }
@@ -22,7 +18,7 @@ run "dedicated_bucket_and_matching_keys" {
     error_message = "DEV bucket or key layout differs from the approved architecture."
   }
   assert {
-    condition     = one(one(aws_athena_workgroup.dev.configuration).result_configuration).output_location == "s3://dev-broker-730335571595-ca-central-1-an/athena_results/"
+    condition     = one(one(aws_athena_workgroup.dev[0].configuration).result_configuration).output_location == "s3://dev-broker-730335571595-ca-central-1-an/athena_results/"
     error_message = "Athena results must stay in the DEV bucket."
   }
 }
@@ -52,6 +48,19 @@ run "daily_toronto_and_routes" {
   assert {
     condition     = local.workflow.States.Standardize.Next == "CheckSnapshot" && local.workflow.States.Standardize.Resource == "arn:aws:states:::glue:startJobRun.sync" && local.workflow.States.CheckSnapshot.Parameters.Arguments["--SNAPSHOT_ID.$"] == local.workflow.States.Standardize.Parameters.Arguments["--SNAPSHOT_ID.$"]
     error_message = "DQ must follow successful ETL and receive the same snapshot ID."
+  }
+}
+
+run "manual_atlas_only" {
+  command = plan
+  variables { atlas_only = true }
+  assert {
+    condition     = toset(keys(aws_glue_job.pipeline)) == toset(["atlas_broker_master", "dq"]) && local.workflow.States.Configure_atlas_broker_master.Next == "Standardize" && !contains(keys(local.workflow.States), "StartCrawler")
+    error_message = "The manual workflow must route only Atlas into ETL and snapshot DQ."
+  }
+  assert {
+    condition     = length(aws_scheduler_schedule_group.dev) + length(aws_glue_classifier.raw_csv) + length(aws_glue_crawler.raw_csv) + length(aws_iam_role_policy.dev) + length(aws_athena_workgroup.dev) + length(aws_glue_catalog_database.layer) == 0
+    error_message = "The Atlas smoke test must not provision unrelated infrastructure."
   }
 }
 

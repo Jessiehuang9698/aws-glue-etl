@@ -3,7 +3,7 @@ locals {
     beacon_brokerages         = "dev_raw_beacon_crawler"
     brokertrack_access_export = "dev_raw_brokertrack_crawler"
   }
-  csv_sources = { for id, d in yamldecode(file("${path.module}/../../../config/datasets.yaml")).datasets : id => d if d.pipeline.scenario == "standard" }
+  csv_sources = { for id, d in local.datasets : id => d if d.pipeline.scenario == "standard" }
 }
 
 resource "aws_glue_classifier" "raw_csv" {

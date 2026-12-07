@@ -1,0 +1,168 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "LakeMetadata",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketLocation"
+      ],
+      "Resource": "arn:aws:s3:::broker-730335571595-ca-central-1-an"
+    },
+    {
+      "Sid": "DeployObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectTagging",
+        "s3:PutObject",
+        "s3:PutObjectTagging",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/raw/",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/cur/",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/quarantine/",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/config/",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/standardized/std_atlas_broker_master.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/standardized/std_beacon_brokerages.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/standardized/std_brokertrack_access_export.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/standardized/std_broker_contacts_excel_export.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/config/datasets.yaml",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/framework/std_key_check.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/quality/check_std_snapshot.py"
+      ]
+    },
+    {
+      "Sid": "Databases",
+      "Effect": "Allow",
+      "Action": [
+        "glue:CreateDatabase",
+        "glue:GetDatabase",
+        "glue:UpdateDatabase"
+      ],
+      "Resource": [
+        "arn:aws:glue:ca-central-1:730335571595:catalog",
+        "arn:aws:glue:ca-central-1:730335571595:database/broker_raw_db",
+        "arn:aws:glue:ca-central-1:730335571595:database/broker_std_db",
+        "arn:aws:glue:ca-central-1:730335571595:database/broker_cur_db"
+      ]
+    },
+    {
+      "Sid": "ManageJobs",
+      "Effect": "Allow",
+      "Action": [
+        "glue:CreateJob",
+        "glue:GetJob",
+        "glue:UpdateJob",
+        "glue:DeleteJob"
+      ],
+      "Resource": [
+        "arn:aws:glue:ca-central-1:730335571595:job/std_atlas_broker_master",
+        "arn:aws:glue:ca-central-1:730335571595:job/std_beacon_brokerages",
+        "arn:aws:glue:ca-central-1:730335571595:job/std_brokertrack_access_export",
+        "arn:aws:glue:ca-central-1:730335571595:job/std_broker_contacts_excel_export",
+        "arn:aws:glue:ca-central-1:730335571595:job/dq_std_snapshot"
+      ]
+    },
+    {
+      "Sid": "ResourceTags",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetTags",
+        "glue:TagResource",
+        "glue:UntagResource"
+      ],
+      "Resource": [
+        "arn:aws:glue:ca-central-1:730335571595:database/broker_raw_db",
+        "arn:aws:glue:ca-central-1:730335571595:database/broker_std_db",
+        "arn:aws:glue:ca-central-1:730335571595:database/broker_cur_db",
+        "arn:aws:glue:ca-central-1:730335571595:job/std_atlas_broker_master",
+        "arn:aws:glue:ca-central-1:730335571595:job/std_beacon_brokerages",
+        "arn:aws:glue:ca-central-1:730335571595:job/std_brokertrack_access_export",
+        "arn:aws:glue:ca-central-1:730335571595:job/std_broker_contacts_excel_export",
+        "arn:aws:glue:ca-central-1:730335571595:job/dq_std_snapshot"
+      ]
+    },
+    {
+      "Sid": "ValidateWorkflow",
+      "Effect": "Allow",
+      "Action": "states:ValidateStateMachineDefinition",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ca-central-1"
+        }
+      }
+    },
+    {
+      "Sid": "ManageWorkflows",
+      "Effect": "Allow",
+      "Action": [
+        "states:CreateStateMachine",
+        "states:UpdateStateMachine",
+        "states:DescribeStateMachine",
+        "states:DeleteStateMachine",
+        "states:ListTagsForResource",
+        "states:TagResource",
+        "states:UntagResource",
+        "states:StartExecution",
+        "states:ListExecutions"
+      ],
+      "Resource": [
+        "arn:aws:states:ca-central-1:730335571595:stateMachine:broker-atlas_broker_master-std-dq",
+        "arn:aws:states:ca-central-1:730335571595:stateMachine:broker-beacon_brokerages-std-dq",
+        "arn:aws:states:ca-central-1:730335571595:stateMachine:broker-brokertrack_access_export-std-dq",
+        "arn:aws:states:ca-central-1:730335571595:stateMachine:broker-broker_contacts_excel_export-std-dq"
+      ]
+    },
+    {
+      "Sid": "InspectRuns",
+      "Effect": "Allow",
+      "Action": [
+        "states:DescribeExecution",
+        "states:GetExecutionHistory"
+      ],
+      "Resource": [
+        "arn:aws:states:ca-central-1:730335571595:execution:broker-atlas_broker_master-std-dq:*",
+        "arn:aws:states:ca-central-1:730335571595:execution:broker-beacon_brokerages-std-dq:*",
+        "arn:aws:states:ca-central-1:730335571595:execution:broker-brokertrack_access_export-std-dq:*",
+        "arn:aws:states:ca-central-1:730335571595:execution:broker-broker_contacts_excel_export-std-dq:*"
+      ]
+    },
+    {
+      "Sid": "RuntimeRoleLookup",
+      "Effect": "Allow",
+      "Action": "iam:GetRole",
+      "Resource": "arn:aws:iam::730335571595:role/broker_etl_runtime"
+    },
+    {
+      "Sid": "ExecutionRolePolicies",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRolePolicy",
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy"
+      ],
+      "Resource": [
+        "arn:aws:iam::730335571595:role/broker_etl_runtime"
+      ]
+    },
+    {
+      "Sid": "PassRuntime",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::730335571595:role/broker_etl_runtime",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": [
+            "glue.amazonaws.com",
+            "states.amazonaws.com"
+          ]
+        }
+      }
+    }
+  ]
+}

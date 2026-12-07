@@ -9,19 +9,21 @@ locals {
       } }, {
       SelectDataset  = { Type = "Choice", Choices = [for id in keys(local.datasets) : { Variable = "$.dataset", StringEquals = id, Next = "Configure_${id}" }], Default = "InvalidDataset" }
       InvalidDataset = { Type = "Fail", Error = "UnknownDataset" }
-      PreviousCrawl  = merge(local.crawl_list, { ResultPath = "$.previous", Next = "StartCrawler" })
-      StartCrawler   = { Type = "Task", Resource = "arn:aws:states:::aws-sdk:glue:startCrawler", Parameters = { "Name.$" = "$.crawler" }, ResultPath = null, Next = "WaitForCrawl" }
-      WaitForCrawl   = { Type = "Wait", Seconds = 30, Next = "LatestCrawl" }
-      LatestCrawl    = merge(local.crawl_list, { ResultPath = "$.latest", Next = "FreshCrawl" })
-      FreshCrawl = { Type = "Choice", Choices = [
-        { Variable = "$.latest.Crawls[0].CrawlId", IsPresent = false, Next = "WaitForCrawl" },
-        { And = [{ Variable = "$.previous.Crawls[0].CrawlId", IsPresent = true }, { Variable = "$.latest.Crawls[0].CrawlId", StringEqualsPath = "$.previous.Crawls[0].CrawlId" }], Next = "WaitForCrawl" }
-      ], Default = "CrawlOutcome" }
-      CrawlOutcome = { Type = "Choice", Choices = [
-        { Variable = "$.latest.Crawls[0].State", StringEquals = "SUCCEEDED", Next = "Standardize" },
-        { Variable = "$.latest.Crawls[0].State", StringEquals = "RUNNING", Next = "WaitForCrawl" }
-      ], Default = "CrawlFailed" }
-      CrawlFailed   = { Type = "Fail", Error = "RawCrawlNotSuccessful" }
+      }, { for k, v in {
+        PreviousCrawl = merge(local.crawl_list, { ResultPath = "$.previous", Next = "StartCrawler" })
+        StartCrawler  = { Type = "Task", Resource = "arn:aws:states:::aws-sdk:glue:startCrawler", Parameters = { "Name.$" = "$.crawler" }, ResultPath = null, Next = "WaitForCrawl" }
+        WaitForCrawl  = { Type = "Wait", Seconds = 30, Next = "LatestCrawl" }
+        LatestCrawl   = merge(local.crawl_list, { ResultPath = "$.latest", Next = "FreshCrawl" })
+        FreshCrawl = { Type = "Choice", Choices = [
+          { Variable = "$.latest.Crawls[0].CrawlId", IsPresent = false, Next = "WaitForCrawl" },
+          { And = [{ Variable = "$.previous.Crawls[0].CrawlId", IsPresent = true }, { Variable = "$.latest.Crawls[0].CrawlId", StringEqualsPath = "$.previous.Crawls[0].CrawlId" }], Next = "WaitForCrawl" }
+        ], Default = "CrawlOutcome" }
+        CrawlOutcome = { Type = "Choice", Choices = [
+          { Variable = "$.latest.Crawls[0].State", StringEquals = "SUCCEEDED", Next = "Standardize" },
+          { Variable = "$.latest.Crawls[0].State", StringEquals = "RUNNING", Next = "WaitForCrawl" }
+        ], Default = "CrawlFailed" }
+        CrawlFailed = { Type = "Fail", Error = "RawCrawlNotSuccessful" }
+      } : k => v if length(local.csv_sources) > 0 }, {
       Standardize   = { Type = "Task", Resource = "arn:aws:states:::glue:startJobRun.sync", Parameters = { "JobName.$" = "$.job", Arguments = { "--SNAPSHOT_ID.$" = "$.snapshot" } }, ResultPath = null, Next = "CheckSnapshot" }
       CheckSnapshot = { Type = "Task", Resource = "arn:aws:states:::glue:startJobRun.sync", Parameters = { JobName = local.dq_name, Arguments = { "--SNAPSHOT_ID.$" = "$.snapshot", "--STD_TABLE.$" = "$.table" } }, End = true }
     })

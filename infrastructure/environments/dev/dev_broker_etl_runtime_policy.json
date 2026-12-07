@@ -1,0 +1,167 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "BucketLocation",
+      "Effect": "Allow",
+      "Action": "s3:GetBucketLocation",
+      "Resource": "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an"
+    },
+    {
+      "Sid": "ListInputsAndOutputs",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "raw/*",
+            "raw",
+            "scripts/*",
+            "scripts",
+            "config/*",
+            "config",
+            "std/*/_staging/*",
+            "std/*/_staging",
+            "quarantine/*",
+            "quarantine"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ReadJobInputs",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/raw/*",
+        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/scripts/*",
+        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/config/*",
+        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/std/*/_staging/*"
+      ]
+    },
+    {
+      "Sid": "WriteJobOutputs",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:AbortMultipartUpload",
+        "s3:ListMultipartUploadParts"
+      ],
+      "Resource": [
+        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/std/*/_staging/*",
+        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/quarantine/*"
+      ]
+    },
+    {
+      "Sid": "CleanSparkOutput",
+      "Effect": "Allow",
+      "Action": "s3:DeleteObject",
+      "Resource": [
+        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/std/*/_staging/*"
+      ]
+    },
+    {
+      "Sid": "GuardWriteBoundary",
+      "Effect": "Deny",
+      "Action": [
+        "s3:PutObject*",
+        "s3:DeleteObject*",
+        "s3:AbortMultipartUpload"
+      ],
+      "NotResource": [
+        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/std/*/_staging/*",
+        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/quarantine/*"
+      ]
+    },
+    {
+      "Sid": "CatalogMetadata",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetDatabase",
+        "glue:GetTable",
+        "glue:GetTables",
+        "glue:CreateTable",
+        "glue:UpdateTable"
+      ],
+      "Resource": [
+        "arn:aws:glue:ca-central-1:730335571595:catalog",
+        "arn:aws:glue:ca-central-1:730335571595:database/dev_broker_raw_db",
+        "arn:aws:glue:ca-central-1:730335571595:table/dev_broker_raw_db/dev_raw_*"
+      ]
+    },
+    {
+      "Sid": "ReadRawPartitions",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetPartition",
+        "glue:GetPartitions",
+        "glue:BatchGetPartition"
+      ],
+      "Resource": [
+        "arn:aws:glue:ca-central-1:730335571595:catalog",
+        "arn:aws:glue:ca-central-1:730335571595:database/dev_broker_raw_db",
+        "arn:aws:glue:ca-central-1:730335571595:table/dev_broker_raw_db/dev_raw_beacon_brokerages",
+        "arn:aws:glue:ca-central-1:730335571595:table/dev_broker_raw_db/dev_raw_brokertrack_access_export"
+      ]
+    },
+    {
+      "Sid": "RunGlueJobs",
+      "Effect": "Allow",
+      "Action": [
+        "glue:StartJobRun",
+        "glue:GetJobRun",
+        "glue:GetJobRuns",
+        "glue:BatchStopJobRun"
+      ],
+      "Resource": [
+        "arn:aws:glue:ca-central-1:730335571595:job/dev_std_atlas_broker_master",
+        "arn:aws:glue:ca-central-1:730335571595:job/dev_std_beacon_brokerages",
+        "arn:aws:glue:ca-central-1:730335571595:job/dev_std_brokertrack_access_export",
+        "arn:aws:glue:ca-central-1:730335571595:job/dev_std_broker_contacts_excel_export",
+        "arn:aws:glue:ca-central-1:730335571595:job/dev_dq_std_snapshot"
+      ]
+    },
+    {
+      "Sid": "RunRawCrawlers",
+      "Effect": "Allow",
+      "Action": [
+        "glue:StartCrawler",
+        "glue:GetCrawler",
+        "glue:ListCrawls"
+      ],
+      "Resource": [
+        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_raw_beacon_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_raw_brokertrack_crawler"
+      ]
+    },
+    {
+      "Sid": "GlueLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:ca-central-1:730335571595:log-group:dev_broker_glue/*"
+    },
+    {
+      "Sid": "CrawlerLogGroup",
+      "Effect": "Allow",
+      "Action": "logs:CreateLogGroup",
+      "Resource": "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/crawlers"
+    },
+    {
+      "Sid": "CrawlerLogStreams",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": [
+        "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/crawlers:log-stream:dev_raw_beacon_crawler*",
+        "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/crawlers:log-stream:dev_raw_brokertrack_crawler*"
+      ]
+    }
+  ]
+}

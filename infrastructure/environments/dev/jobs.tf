@@ -1,5 +1,11 @@
+variable "atlas_only" {
+  description = "Provision only the manual Atlas ETL and DQ workflow on the existing DEV lake and runtime role."
+  type        = bool
+  default     = false
+}
+
 locals {
-  datasets = yamldecode(file("${path.module}/../../../config/datasets.yaml")).datasets
+  datasets = { for id, dataset in yamldecode(file("${path.module}/../../../config/datasets.yaml")).datasets : id => dataset if !var.atlas_only || id == "atlas_broker_master" }
   tables   = yamldecode(file("${path.module}/../../../config/std_tables.yaml")).tables
   dq_name  = "dev_dq_std_snapshot"
   scripts  = "s3://${aws_s3_bucket.lake.bucket}/scripts"
