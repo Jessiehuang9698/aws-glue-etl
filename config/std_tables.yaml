@@ -1,0 +1,13 @@
+version: 1
+
+# Use output column names after standardization and any dataset-specific deduplication.
+# null = no rule configured, not a passed check. A list is one (possibly composite) key.
+tables:
+  std_atlas_broker_master:
+    unique_key: [BROKER_CODE, EFFECTIVE_DATE]
+  std_beacon_brokerages:
+    unique_key: [BROKER_ID]
+  std_brokertrack_access_export:
+    unique_key: null
+  std_broker_contacts_excel_export:
+    unique_key: null

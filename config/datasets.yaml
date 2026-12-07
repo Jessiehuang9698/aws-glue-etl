@@ -1,0 +1,95 @@
+version: 1
+
+# S3 prefixes are relative to the Terraform-configured lake bucket. Upload the
+# unchanged source file under its own prefix; do not mix datasets in a crawler target.
+# Raw S3 names retain the source stem; Catalog tables follow the layer prefix convention.
+defaults:
+  raw_database: broker_raw_db
+  standardized_database: broker_std_db
+  output_format: parquet
+  write_strategy: staged_snapshot
+  schema_evolution: reject_unexpected_columns
+  # Start from strings: crawler inference must not strip leading zeros or parse ambiguous dates.
+  source_column_type: string
+
+datasets:
+  atlas_broker_master:
+    enabled: false
+    source:
+      file_name: atlas_broker_master.txt
+      prefix: raw/atlas_broker_master/
+      format: fixed_width
+      record_width: 88
+      trailer_prefix: '999999'
+    pipeline:
+      scenario: non_standard
+      parser: parse_atlas_broker_master
+      etl_job: std_atlas_broker_master
+    output:
+      prefix: std/atlas_broker_master/
+      table: std_atlas_broker_master
+    data_quality:
+      ruleset: dq_atlas_broker_master
+      required_columns: [BROKER_CODE, BROKERAGE_NAME, GROUP_CODE, STATUS, EFF_DT, TERM_DT, PROV, POSTAL, PHONE, LANG]
+
+  beacon_brokerages:
+    enabled: false
+    source:
+      file_name: beacon_brokerages.csv
+      prefix: raw/beacon_brokerages/
+      format: csv
+      header: true
+      delimiter: ','
+    pipeline:
+      scenario: standard
+      raw_crawler: crawler_raw_beacon_brokerages
+      etl_job: std_beacon_brokerages
+    input:
+      table: raw_beacon_brokerages
+    output:
+      prefix: std/beacon_brokerages/
+      table: std_beacon_brokerages
+    data_quality:
+      ruleset: dq_beacon_brokerages
+      required_columns: [BRK_ID, LEGAL_NAME, TRADE_NAME, PARENT_BRK_ID, STATUS, START_DATE, END_DATE, ADDRESS_1, CITY, PROVINCE, POSTAL_CODE, LICENCE_NO, LANGUAGE, LEGACY_CODE]
+
+  brokertrack_access_export:
+    enabled: false
+    source:
+      file_name: brokertrack_access_export.csv
+      prefix: raw/brokertrack_access_export/
+      format: csv
+      header: true
+      delimiter: ','
+    pipeline:
+      scenario: standard
+      raw_crawler: crawler_raw_brokertrack_access_export
+      etl_job: std_brokertrack_access_export
+    input:
+      table: raw_brokertrack_access_export
+    output:
+      prefix: std/brokertrack_access_export/
+      table: std_brokertrack_access_export
+    data_quality:
+      ruleset: dq_brokertrack_access_export
+      required_columns: [BrokerNo, BrokerName, ContactName, Email, Phone, Region, ActiveFlag, LastUpdated, Notes]
+
+  broker_contacts_excel_export:
+    enabled: false
+    source:
+      file_name: broker_contacts_excel_export.csv
+      prefix: raw/broker_contacts_excel_export/
+      format: csv
+      delimiter: ','
+      header_first_field: Brokerage
+      footer_first_field_prefix: 'TOTAL CONTACTS:'
+    pipeline:
+      scenario: non_standard
+      parser: parse_broker_contacts_excel_export
+      etl_job: std_broker_contacts_excel_export
+    output:
+      prefix: std/broker_contacts_excel_export/
+      table: std_broker_contacts_excel_export
+    data_quality:
+      ruleset: dq_broker_contacts_excel_export
+      required_columns: [Brokerage, 'Contact (Last, First)', Title, Email, Phone, Broker ID, Comments]
