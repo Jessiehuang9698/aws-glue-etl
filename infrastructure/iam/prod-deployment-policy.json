@@ -30,9 +30,15 @@
         "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/standardized/std_beacon_brokerages.py",
         "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/standardized/std_brokertrack_access_export.py",
         "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/standardized/std_broker_contacts_excel_export.py",
-        "arn:aws:s3:::broker-730335571595-ca-central-1-an/config/datasets.yaml",
         "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/framework/std_key_check.py",
-        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/quality/check_std_snapshot.py"
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/quality/check_std_snapshot.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/standardized/std_atlas_broker_master.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/standardized/std_beacon_brokerages.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/standardized/std_brokertrack_access_export.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/standardized/std_broker_contacts_excel_export.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/framework/raw_catalog_reader.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/framework/std_key_check.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/quality/check_std_snapshot.py"
       ]
     },
     {
@@ -68,6 +74,37 @@
       ]
     },
     {
+      "Sid": "ManageClassifiers",
+      "Effect": "Allow",
+      "Action": [
+        "glue:CreateClassifier",
+        "glue:GetClassifier",
+        "glue:UpdateClassifier",
+        "glue:DeleteClassifier"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ManageCrawlers",
+      "Effect": "Allow",
+      "Action": [
+        "glue:CreateCrawler",
+        "glue:GetCrawler",
+        "glue:UpdateCrawler",
+        "glue:DeleteCrawler",
+        "glue:StartCrawler",
+        "glue:StopCrawler"
+      ],
+      "Resource": [
+        "arn:aws:glue:ca-central-1:730335571595:crawler/crawler_raw_beacon_brokerages",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/crawler_raw_brokertrack_access_export",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/std_atlas_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/std_beacon_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/std_brokertrack_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/std_broker_contacts_crawler"
+      ]
+    },
+    {
       "Sid": "ResourceTags",
       "Effect": "Allow",
       "Action": [
@@ -83,7 +120,13 @@
         "arn:aws:glue:ca-central-1:730335571595:job/std_beacon_brokerages",
         "arn:aws:glue:ca-central-1:730335571595:job/std_brokertrack_access_export",
         "arn:aws:glue:ca-central-1:730335571595:job/std_broker_contacts_excel_export",
-        "arn:aws:glue:ca-central-1:730335571595:job/dq_std_snapshot"
+        "arn:aws:glue:ca-central-1:730335571595:job/dq_std_snapshot",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/crawler_raw_beacon_brokerages",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/crawler_raw_brokertrack_access_export",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/std_atlas_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/std_beacon_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/std_brokertrack_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/std_broker_contacts_crawler"
       ]
     },
     {
@@ -112,6 +155,8 @@
         "states:ListExecutions"
       ],
       "Resource": [
+        "arn:aws:states:ca-central-1:730335571595:stateMachine:broker_etl_workflow",
+        "arn:aws:states:ca-central-1:730335571595:stateMachine:broker_crawler_runner",
         "arn:aws:states:ca-central-1:730335571595:stateMachine:broker-atlas_broker_master-std-dq",
         "arn:aws:states:ca-central-1:730335571595:stateMachine:broker-beacon_brokerages-std-dq",
         "arn:aws:states:ca-central-1:730335571595:stateMachine:broker-brokertrack_access_export-std-dq",
@@ -126,10 +171,46 @@
         "states:GetExecutionHistory"
       ],
       "Resource": [
+        "arn:aws:states:ca-central-1:730335571595:execution:broker_etl_workflow:*",
+        "arn:aws:states:ca-central-1:730335571595:execution:broker_crawler_runner:*",
         "arn:aws:states:ca-central-1:730335571595:execution:broker-atlas_broker_master-std-dq:*",
         "arn:aws:states:ca-central-1:730335571595:execution:broker-beacon_brokerages-std-dq:*",
         "arn:aws:states:ca-central-1:730335571595:execution:broker-brokertrack_access_export-std-dq:*",
         "arn:aws:states:ca-central-1:730335571595:execution:broker-broker_contacts_excel_export-std-dq:*"
+      ]
+    },
+    {
+      "Sid": "ManageAthenaWorkgroup",
+      "Effect": "Allow",
+      "Action": [
+        "athena:CreateWorkGroup",
+        "athena:GetWorkGroup",
+        "athena:UpdateWorkGroup",
+        "athena:DeleteWorkGroup",
+        "athena:ListWorkGroups",
+        "athena:TagResource",
+        "athena:UntagResource"
+      ],
+      "Resource": "arn:aws:athena:ca-central-1:730335571595:workgroup/broker_workgroup"
+    },
+    {
+      "Sid": "ManageSchedules",
+      "Effect": "Allow",
+      "Action": [
+        "scheduler:CreateScheduleGroup",
+        "scheduler:GetScheduleGroup",
+        "scheduler:DeleteScheduleGroup",
+        "scheduler:CreateSchedule",
+        "scheduler:GetSchedule",
+        "scheduler:UpdateSchedule",
+        "scheduler:DeleteSchedule",
+        "scheduler:ListSchedules",
+        "scheduler:TagResource",
+        "scheduler:UntagResource"
+      ],
+      "Resource": [
+        "arn:aws:scheduler:ca-central-1:730335571595:schedule-group/broker_daily",
+        "arn:aws:scheduler:ca-central-1:730335571595:schedule/broker_daily/*"
       ]
     },
     {
@@ -147,8 +228,49 @@
         "iam:DeleteRolePolicy"
       ],
       "Resource": [
-        "arn:aws:iam::730335571595:role/broker_etl_runtime"
+        "arn:aws:iam::730335571595:role/broker_etl_runtime",
+        "arn:aws:iam::730335571595:role/broker_std_publisher"
       ]
+    },
+    {
+      "Sid": "ManagePublisherRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:GetRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:DeleteRole",
+        "iam:TagRole",
+        "iam:UntagRole"
+      ],
+      "Resource": "arn:aws:iam::730335571595:role/broker_std_publisher"
+    },
+    {
+      "Sid": "ManageSchedulerRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:GetRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:PutRolePolicy",
+        "iam:GetRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:DeleteRole",
+        "iam:TagRole",
+        "iam:UntagRole"
+      ],
+      "Resource": "arn:aws:iam::730335571595:role/broker_scheduler"
+    },
+    {
+      "Sid": "PassSchedulerRole",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::730335571595:role/broker_scheduler",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "scheduler.amazonaws.com"
+        }
+      }
     },
     {
       "Sid": "PassRuntime",

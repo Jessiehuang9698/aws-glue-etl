@@ -9,18 +9,11 @@ output "aws_region" {
 }
 
 output "data_bucket_name" {
-  description = "Name returned by the data lake bucket lookup."
-  value       = data.aws_s3_bucket.lake.id
+  value = local.bucket_name
 }
 
 output "data_bucket_arn" {
-  description = "ARN returned by the data lake bucket lookup."
-  value       = data.aws_s3_bucket.lake.arn
-}
-
-output "lake_uris" {
-  description = "S3 locations of the five top-level lake prefixes."
-  value       = local.lake_uris
+  value = local.bucket_arn
 }
 
 output "glue_database_names" {

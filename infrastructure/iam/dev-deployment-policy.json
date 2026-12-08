@@ -1,6 +1,42 @@
 {
     "Version":  "2012-10-17",
     "Statement":  [
+                {
+                    "Sid": "ReadStandardizedDqScriptTags",
+                    "Effect": "Allow",
+                    "Action": "s3:GetObjectTagging",
+                    "Resource": [
+                        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/scripts/quality/dev_check_and_publish_snapshot.py",
+                        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/scripts/quality/check_std_snapshot.py"
+                    ]
+                },
+                {
+                    "Sid": "ReadStandardizedDevGlueTags",
+                    "Effect": "Allow",
+                    "Action": "glue:GetTags",
+                    "Resource": [
+                        "arn:aws:glue:ca-central-1:730335571595:job/dev_std_atlas_broker_master",
+                        "arn:aws:glue:ca-central-1:730335571595:job/dev_dq_std_snapshot",
+                        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_std_atlas_crawler",
+                        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_std_beacon_crawler",
+                        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_std_brokertrack_crawler",
+                        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_std_broker_contacts_crawler",
+                        "arn:aws:glue:ca-central-1:730335571595:database/dev_broker_std_db"
+                    ]
+                    },
+
+                      {
+                          "Sid": "ReadDevWorkflowVersionsAndTagsForTerraform",
+                          "Effect": "Allow",
+                          "Action": [
+                              "states:ListStateMachineVersions",
+                              "states:ListTagsForResource"
+                          ],
+                          "Resource": [
+                              "arn:aws:states:ca-central-1:730335571595:stateMachine:dev_broker_etl_workflow",
+                              "arn:aws:states:ca-central-1:730335571595:stateMachine:dev_broker_crawler_runner"
+                          ]
+                      },
                       {
                           "Sid":  "ReadDevBucketSettingsForTerraform",
                           "Effect":  "Allow",

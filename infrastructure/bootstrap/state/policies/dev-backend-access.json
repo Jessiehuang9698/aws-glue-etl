@@ -4,7 +4,10 @@
     {
       "Sid": "ListEnvironmentState",
       "Effect": "Allow",
-      "Action": "s3:ListBucket",
+      "Action": [
+        "s3:ListBucket",
+        "s3:ListBucketVersions"
+      ],
       "Resource": "arn:aws:s3:::broker-tfstate-730335571595-ca-central-1-an",
       "Condition": {
         "StringLike": {
@@ -21,6 +24,7 @@
       "Effect": "Allow",
       "Action": [
         "s3:GetObject",
+        "s3:GetObjectVersion",
         "s3:PutObject"
       ],
       "Resource": "arn:aws:s3:::broker-tfstate-730335571595-ca-central-1-an/aws-glue-etl/dev/terraform.tfstate"

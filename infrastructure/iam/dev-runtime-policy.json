@@ -23,6 +23,8 @@
             "config",
             "std/*/_staging/*",
             "std/*/_staging",
+            "std/published/*",
+            "std/published",
             "quarantine/*",
             "quarantine"
           ]
@@ -37,7 +39,8 @@
         "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/raw/*",
         "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/scripts/*",
         "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/config/*",
-        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/std/*/_staging/*"
+        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/std/*/_staging/*",
+        "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/std/published/*"
       ]
     },
     {
@@ -123,7 +126,38 @@
       ]
     },
     {
-      "Sid": "RunRawCrawlers",
+      "Sid": "PublishValidatedStandardizedSnapshots",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "arn:aws:iam::730335571595:role/dev_broker_std_publisher"
+    },
+    {
+      "Sid": "RunCrawlerWorkflow",
+      "Effect": "Allow",
+      "Action": "states:StartExecution",
+      "Resource": "arn:aws:states:ca-central-1:730335571595:stateMachine:dev_broker_crawler_runner"
+    },
+    {
+      "Sid": "MonitorCrawlerWorkflow",
+      "Effect": "Allow",
+      "Action": [
+        "states:DescribeExecution",
+        "states:StopExecution"
+      ],
+      "Resource": "arn:aws:states:ca-central-1:730335571595:execution:dev_broker_crawler_runner:*"
+    },
+    {
+      "Sid": "ReceiveCrawlerWorkflowEvents",
+      "Effect": "Allow",
+      "Action": [
+        "events:PutTargets",
+        "events:PutRule",
+        "events:DescribeRule"
+      ],
+      "Resource": "arn:aws:events:ca-central-1:730335571595:rule/StepFunctionsGetEventsForStepFunctionsExecutionRule"
+    },
+    {
+      "Sid": "RunDevCrawlers",
       "Effect": "Allow",
       "Action": [
         "glue:StartCrawler",
@@ -132,7 +166,11 @@
       ],
       "Resource": [
         "arn:aws:glue:ca-central-1:730335571595:crawler/dev_raw_beacon_crawler",
-        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_raw_brokertrack_crawler"
+        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_raw_brokertrack_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_std_atlas_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_std_beacon_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_std_brokertrack_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_std_broker_contacts_crawler"
       ]
     },
     {
@@ -160,7 +198,11 @@
       ],
       "Resource": [
         "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/crawlers:log-stream:dev_raw_beacon_crawler*",
-        "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/crawlers:log-stream:dev_raw_brokertrack_crawler*"
+        "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/crawlers:log-stream:dev_raw_brokertrack_crawler*",
+        "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/crawlers:log-stream:dev_std_atlas_crawler*",
+        "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/crawlers:log-stream:dev_std_beacon_crawler*",
+        "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/crawlers:log-stream:dev_std_brokertrack_crawler*",
+        "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/crawlers:log-stream:dev_std_broker_contacts_crawler*"
       ]
     }
   ]

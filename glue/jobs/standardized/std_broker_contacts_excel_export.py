@@ -190,7 +190,7 @@ contacts_output_df = contacts_df.coalesce(1)
 print("Output partitions:", contacts_output_df.rdd.getNumPartitions())
 
 contacts_output_df.write \
-    .mode("errorifexists") \
+    .mode("overwrite") \
     .format("parquet") \
     .option("compression", "snappy") \
     .save(output_path)

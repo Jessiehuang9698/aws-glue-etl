@@ -1,0 +1,25 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "BucketLocation", "Effect": "Allow", "Action": "s3:GetBucketLocation", "Resource": "${bucket_arn}" },
+    {
+      "Sid": "ListDataPaths", "Effect": "Allow", "Action": "s3:ListBucket", "Resource": "${bucket_arn}",
+      "Condition": { "StringLike": { "s3:prefix": ["raw/*", "raw", "scripts/*", "scripts", "std/*/_staging/*", "std/*/_staging", "std/published/*", "std/published"] } }
+    },
+    { "Sid": "ReadInputsAndScripts", "Effect": "Allow", "Action": "s3:GetObject", "Resource": ${jsonencode(concat(jsondecode(source_object_arns), jsondecode(script_object_arns), jsondecode(staging_object_arns), jsondecode(published_object_arns)))} },
+    { "Sid": "WriteStaging", "Effect": "Allow", "Action": ["s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"], "Resource": ${staging_object_arns} },
+    { "Sid": "AssumePublisher", "Effect": "Allow", "Action": "sts:AssumeRole", "Resource": "${publisher_role_arn}" },
+    {
+      "Sid": "CatalogMetadata", "Effect": "Allow",
+      "Action": ["glue:GetDatabase", "glue:GetTable", "glue:GetTables", "glue:CreateTable", "glue:UpdateTable", "glue:GetPartition", "glue:GetPartitions", "glue:BatchGetPartition"],
+      "Resource": ${jsonencode(concat(["arn:aws:glue:${region}:${account_id}:catalog", "arn:aws:glue:${region}:${account_id}:database/${raw_database_name}", "arn:aws:glue:${region}:${account_id}:database/${std_database_name}"], jsondecode(raw_table_arns), jsondecode(std_table_arns)))}
+    },
+    { "Sid": "RunGlueJobs", "Effect": "Allow", "Action": ["glue:StartJobRun", "glue:GetJobRun", "glue:GetJobRuns", "glue:BatchStopJobRun"], "Resource": ${job_arns} },
+    { "Sid": "RunCrawlers", "Effect": "Allow", "Action": ["glue:StartCrawler", "glue:GetCrawler", "glue:ListCrawls"], "Resource": ${crawler_arns} },
+    { "Sid": "RunCrawlerWorkflow", "Effect": "Allow", "Action": "states:StartExecution", "Resource": "arn:aws:states:${region}:${account_id}:stateMachine:${crawler_workflow_name}" },
+    { "Sid": "MonitorCrawlerWorkflow", "Effect": "Allow", "Action": ["states:DescribeExecution", "states:StopExecution"], "Resource": "arn:aws:states:${region}:${account_id}:execution:${crawler_workflow_name}:*" },
+    { "Sid": "CrawlerWorkflowEvents", "Effect": "Allow", "Action": ["events:PutTargets", "events:PutRule", "events:DescribeRule"], "Resource": "arn:aws:events:${region}:${account_id}:rule/StepFunctionsGetEventsForStepFunctionsExecutionRule" },
+    { "Sid": "GlueJobLogs", "Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "arn:aws:logs:${region}:${account_id}:log-group:*broker_glue*" },
+    { "Sid": "CrawlerLogs", "Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], "Resource": ${jsonencode(concat(["arn:aws:logs:${region}:${account_id}:log-group:/aws-glue/crawlers"], jsondecode(crawler_log_stream_arns)))} }
+  ]
+}

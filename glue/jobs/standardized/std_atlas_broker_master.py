@@ -153,7 +153,7 @@ atlas_df.show(10, truncate=False)
 # --------------------------------------------------
 
 atlas_df.write \
-    .mode("errorifexists") \
+    .mode("overwrite") \
     .format("parquet") \
     .option("compression", "snappy") \
     .save(output_path)
