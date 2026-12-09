@@ -24,16 +24,6 @@ resource "aws_sfn_state_machine" "crawler" {
   role_arn   = data.aws_iam_role.runtime.arn
   type       = "STANDARD"
   definition = jsonencode(local.crawler_workflow)
-  depends_on = [aws_iam_role_policy.runtime]
+  depends_on = [aws_iam_role_policy.runtime, aws_iam_role_policy_attachment.runtime]
   tags       = local.tags
-}
-
-resource "aws_iam_role_policy" "nested_workflows" {
-  name = "${local.resource_prefix}run_nested_workflows"
-  role = data.aws_iam_role.runtime.name
-  policy = jsonencode({ Version = "2012-10-17", Statement = [
-    { Effect = "Allow", Action = "states:StartExecution", Resource = aws_sfn_state_machine.crawler.arn },
-    { Effect = "Allow", Action = ["states:DescribeExecution", "states:StopExecution"], Resource = "arn:aws:states:${local.scope}:execution:${local.crawler_workflow_name}:*" },
-    { Effect = "Allow", Action = ["events:PutTargets", "events:PutRule", "events:DescribeRule"], Resource = "arn:aws:events:${local.scope}:rule/StepFunctionsGetEventsForStepFunctionsExecutionRule" }
-  ] })
 }

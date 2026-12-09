@@ -31,6 +31,11 @@ moved {
 }
 
 moved {
+  from = aws_iam_role_policy.atlas_catalog
+  to   = aws_iam_role_policy.runtime
+}
+
+moved {
   from = aws_athena_workgroup.dev[0]
   to   = aws_athena_workgroup.environment
 }

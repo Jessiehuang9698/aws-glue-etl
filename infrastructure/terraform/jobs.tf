@@ -55,6 +55,9 @@ resource "aws_s3_object" "std_dq_script" {
   key         = "${var.scripts_prefix}/quality/check_std_snapshot.py"
   source      = "${path.module}/../../glue/jobs/quality/check_std_snapshot.py"
   source_hash = filemd5("${path.module}/../../glue/jobs/quality/check_std_snapshot.py")
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_glue_job" "pipeline" {

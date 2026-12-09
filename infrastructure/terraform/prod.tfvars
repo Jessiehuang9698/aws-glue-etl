@@ -4,6 +4,8 @@ manage_data_bucket    = false
 runtime_role_name     = "broker_etl_runtime"
 deployment_role_name  = "broker_etl_deploy"
 publisher_role_name   = "broker_std_publisher"
+publisher_policy_name = "publish_validated_standardized_snapshot"
+runtime_policy_name   = "platform-runtime"
 athena_workgroup_name = "broker_workgroup"
 
 glue_database_names = {

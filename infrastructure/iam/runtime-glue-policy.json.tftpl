@@ -1,0 +1,14 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CatalogMetadata", "Effect": "Allow",
+      "Action": ["glue:GetDatabase", "glue:GetTable", "glue:GetTables", "glue:CreateTable", "glue:UpdateTable", "glue:GetPartition", "glue:GetPartitions", "glue:BatchGetPartition"],
+      "Resource": ${jsonencode(concat(["arn:aws:glue:${region}:${account_id}:catalog", "arn:aws:glue:${region}:${account_id}:database/${raw_database_name}", "arn:aws:glue:${region}:${account_id}:database/${std_database_name}"], jsondecode(raw_table_arns), jsondecode(std_table_arns)))}
+    },
+    { "Sid": "RunGlueJobs", "Effect": "Allow", "Action": ["glue:StartJobRun", "glue:GetJobRun", "glue:GetJobRuns", "glue:BatchStopJobRun"], "Resource": ${job_arns} },
+    { "Sid": "RunCrawlers", "Effect": "Allow", "Action": ["glue:StartCrawler", "glue:GetCrawler", "glue:ListCrawls"], "Resource": ${crawler_arns} },
+    { "Sid": "GlueJobLogs", "Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "arn:aws:logs:${region}:${account_id}:log-group:*broker_glue*" },
+    { "Sid": "CrawlerLogs", "Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], "Resource": ${jsonencode(concat(["arn:aws:logs:${region}:${account_id}:log-group:/aws-glue/crawlers"], jsondecode(crawler_log_stream_arns)))} }
+  ]
+}

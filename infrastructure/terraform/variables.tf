@@ -51,6 +51,16 @@ variable "publisher_role_name" {
   nullable = false
 }
 
+variable "publisher_policy_name" {
+  type     = string
+  nullable = false
+}
+
+variable "runtime_policy_name" {
+  type     = string
+  nullable = false
+}
+
 variable "raw_crawler_names" {
   type = map(string)
 }

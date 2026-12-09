@@ -7,7 +7,7 @@ resource "aws_iam_role" "std_publish" {
 }
 
 resource "aws_iam_role_policy" "std_publish" {
-  name = "${local.resource_prefix}publish_validated_standardized_snapshot"
+  name = var.publisher_policy_name
   role = aws_iam_role.std_publish.id
   policy = jsonencode({ Version = "2012-10-17", Statement = [
     { Effect = "Allow", Action = "s3:GetObject", Resource = [for d in values(local.datasets) : "${local.bucket_arn}/${trimsuffix(d.output.prefix, "/")}/_staging/compact/*"] },
@@ -16,9 +16,17 @@ resource "aws_iam_role_policy" "std_publish" {
 }
 
 resource "aws_iam_role_policy" "runtime" {
-  name = "${local.resource_prefix}broker_runtime_access"
+  name = var.runtime_policy_name
   role = data.aws_iam_role.runtime.name
-  policy = templatefile("${path.module}/../iam/runtime-policy.json.tftpl", {
+  # Keep the migrated legacy inline policy intentionally small. IAM limits the
+  # aggregate size of all inline policies on a role to 10,240 bytes.
+  policy = jsonencode({ Version = "2012-10-17", Statement = [{
+    Sid = "AssumePublisher", Effect = "Allow", Action = "sts:AssumeRole", Resource = aws_iam_role.std_publish.arn
+  }] })
+}
+
+locals {
+  runtime_policy_inputs = {
     account_id              = var.expected_account_id
     region                  = var.aws_region
     bucket_name             = local.bucket_name
@@ -36,7 +44,35 @@ resource "aws_iam_role_policy" "runtime" {
     staging_object_arns     = jsonencode([for d in values(local.datasets) : "${local.bucket_arn}/${trimsuffix(d.output.prefix, "/")}/_staging/*"])
     published_object_arns   = jsonencode([for table in values(local.active_std_tables) : "${local.bucket_arn}/${table.published_prefix}*"])
     crawler_log_stream_arns = jsonencode(concat([for name in values(local.raw_crawler_names) : "arn:aws:logs:${local.scope}:log-group:/aws-glue/crawlers:log-stream:${name}*"], [for name in values(local.std_crawler_names) : "arn:aws:logs:${local.scope}:log-group:/aws-glue/crawlers:log-stream:${name}*"]))
-  })
+  }
+}
+
+resource "aws_iam_policy" "runtime_storage" {
+  name   = "${local.resource_prefix}broker_runtime_storage"
+  policy = templatefile("${path.module}/../iam/runtime-storage-policy.json.tftpl", local.runtime_policy_inputs)
+  tags   = local.tags
+}
+
+resource "aws_iam_policy" "runtime_glue" {
+  name   = "${local.resource_prefix}broker_runtime_glue"
+  policy = templatefile("${path.module}/../iam/runtime-glue-policy.json.tftpl", local.runtime_policy_inputs)
+  tags   = local.tags
+}
+
+resource "aws_iam_policy" "runtime_workflow" {
+  name   = "${local.resource_prefix}broker_runtime_workflow"
+  policy = templatefile("${path.module}/../iam/runtime-workflow-policy.json.tftpl", local.runtime_policy_inputs)
+  tags   = local.tags
+}
+
+resource "aws_iam_role_policy_attachment" "runtime" {
+  for_each = {
+    storage  = aws_iam_policy.runtime_storage.arn
+    glue     = aws_iam_policy.runtime_glue.arn
+    workflow = aws_iam_policy.runtime_workflow.arn
+  }
+  role       = data.aws_iam_role.runtime.name
+  policy_arn = each.value
 }
 
 output "runtime_role_arn" { value = data.aws_iam_role.runtime.arn }

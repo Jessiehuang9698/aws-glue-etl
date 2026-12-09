@@ -15,13 +15,20 @@
                     "Effect": "Allow",
                     "Action": "glue:GetTags",
                     "Resource": [
+                        "arn:aws:glue:ca-central-1:730335571595:database/dev_broker_raw_db",
                         "arn:aws:glue:ca-central-1:730335571595:job/dev_std_atlas_broker_master",
+                        "arn:aws:glue:ca-central-1:730335571595:job/dev_std_beacon_brokerages",
+                        "arn:aws:glue:ca-central-1:730335571595:job/dev_std_brokertrack_access_export",
+                        "arn:aws:glue:ca-central-1:730335571595:job/dev_std_broker_contacts_excel_export",
                         "arn:aws:glue:ca-central-1:730335571595:job/dev_dq_std_snapshot",
+                        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_raw_beacon_crawler",
+                        "arn:aws:glue:ca-central-1:730335571595:crawler/dev_raw_brokertrack_crawler",
                         "arn:aws:glue:ca-central-1:730335571595:crawler/dev_std_atlas_crawler",
                         "arn:aws:glue:ca-central-1:730335571595:crawler/dev_std_beacon_crawler",
                         "arn:aws:glue:ca-central-1:730335571595:crawler/dev_std_brokertrack_crawler",
                         "arn:aws:glue:ca-central-1:730335571595:crawler/dev_std_broker_contacts_crawler",
-                        "arn:aws:glue:ca-central-1:730335571595:database/dev_broker_std_db"
+                        "arn:aws:glue:ca-central-1:730335571595:database/dev_broker_std_db",
+                        "arn:aws:glue:ca-central-1:730335571595:database/dev_broker_cur_db"
                     ]
                     },
 
@@ -79,7 +86,9 @@
                           "Effect":  "Allow",
                           "Action":  [
                                          "s3:GetObject",
+                                         "s3:GetObjectTagging",
                                          "s3:PutObject",
+                                         "s3:PutObjectTagging",
                                          "s3:DeleteObject"
                                      ],
                           "Resource":  "arn:aws:s3:::dev-broker-730335571595-ca-central-1-an/*"
@@ -120,6 +129,17 @@
                           "Resource":  "*"
                       },
                       {
+                          "Sid": "ManageDevGlueClassifiers",
+                          "Effect": "Allow",
+                          "Action": [
+                              "glue:CreateClassifier",
+                              "glue:GetClassifier",
+                              "glue:UpdateClassifier",
+                              "glue:DeleteClassifier"
+                          ],
+                          "Resource": "*"
+                      },
+                      {
                           "Sid":  "ManageDevStepFunctions",
                           "Effect":  "Allow",
                           "Action":  [
@@ -154,7 +174,14 @@
                                          "scheduler:UpdateSchedule",
                                          "scheduler:DeleteSchedule",
                                          "scheduler:GetSchedule",
-                                         "scheduler:ListSchedules"
+                                         "scheduler:ListSchedules",
+                                         "scheduler:CreateScheduleGroup",
+                                         "scheduler:GetScheduleGroup",
+                                         "scheduler:DeleteScheduleGroup",
+                                         "scheduler:ListScheduleGroups",
+                                         "scheduler:ListTagsForResource",
+                                         "scheduler:TagResource",
+                                         "scheduler:UntagResource"
                                      ],
                           "Resource":  "*"
                       },
@@ -181,6 +208,7 @@
                                          "athena:GetWorkGroup",
                                          "athena:UpdateWorkGroup",
                                          "athena:ListWorkGroups",
+                                         "athena:ListTagsForResource",
                                          "athena:TagResource",
                                          "athena:UntagResource"
                                      ],
@@ -211,6 +239,9 @@
                                          "iam:CreatePolicyVersion",
                                          "iam:DeletePolicyVersion",
                                          "iam:ListPolicyVersions",
+                                         "iam:TagPolicy",
+                                         "iam:UntagPolicy",
+                                         "iam:ListPolicyTags",
                                          "iam:PassRole"
                                      ],
                           "Resource":  [

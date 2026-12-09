@@ -188,6 +188,7 @@
         "athena:UpdateWorkGroup",
         "athena:DeleteWorkGroup",
         "athena:ListWorkGroups",
+        "athena:ListTagsForResource",
         "athena:TagResource",
         "athena:UntagResource"
       ],
@@ -205,6 +206,8 @@
         "scheduler:UpdateSchedule",
         "scheduler:DeleteSchedule",
         "scheduler:ListSchedules",
+        "scheduler:ListScheduleGroups",
+        "scheduler:ListTagsForResource",
         "scheduler:TagResource",
         "scheduler:UntagResource"
       ],
@@ -212,6 +215,33 @@
         "arn:aws:scheduler:ca-central-1:730335571595:schedule-group/broker_daily",
         "arn:aws:scheduler:ca-central-1:730335571595:schedule/broker_daily/*"
       ]
+    },
+    {
+      "Sid": "ManageRuntimeManagedPolicies",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreatePolicy",
+        "iam:GetPolicy",
+        "iam:GetPolicyVersion",
+        "iam:CreatePolicyVersion",
+        "iam:DeletePolicyVersion",
+        "iam:ListPolicyVersions",
+        "iam:DeletePolicy",
+        "iam:TagPolicy",
+        "iam:UntagPolicy",
+        "iam:ListPolicyTags"
+      ],
+      "Resource": "arn:aws:iam::730335571595:policy/broker_runtime_*"
+    },
+    {
+      "Sid": "AttachRuntimeManagedPolicies",
+      "Effect": "Allow",
+      "Action": [
+        "iam:AttachRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:ListAttachedRolePolicies"
+      ],
+      "Resource": "arn:aws:iam::730335571595:role/broker_etl_runtime"
     },
     {
       "Sid": "RuntimeRoleLookup",

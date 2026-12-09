@@ -35,6 +35,6 @@ resource "aws_sfn_state_machine" "pipeline" {
   role_arn   = data.aws_iam_role.runtime.arn
   type       = "STANDARD"
   definition = jsonencode(local.workflow)
-  depends_on = [aws_iam_role_policy.runtime, aws_iam_role_policy.nested_workflows, aws_iam_role_policy.std_publish]
+  depends_on = [aws_iam_role_policy.runtime, aws_iam_role_policy_attachment.runtime, aws_iam_role_policy.std_publish]
   tags       = local.tags
 }
