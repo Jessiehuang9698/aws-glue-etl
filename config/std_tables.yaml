@@ -7,10 +7,13 @@ tables:
     unique_key: [BROKER_CODE, EFFECTIVE_DATE]
     crawler_id: atlas
     published_prefix: std/published/atlas_broker_master/
+    load_mode: overwrite
+    pii_colums: [email, phone]
   std_beacon_brokerages:
     unique_key: [BROKER_ID]
     crawler_id: beacon
     published_prefix: std/published/beacon_brokerages/
+    load_mode: merge
   std_brokertrack_access_export:
     unique_key: null
     crawler_id: brokertrack
@@ -19,3 +22,4 @@ tables:
     unique_key: null
     crawler_id: broker_contacts
     published_prefix: std/published/broker_contacts_excel_export/
+    pii_colums: [email, phone]
