@@ -4,4 +4,5 @@ tables:
   dim_brokerage:
     unique_key: [BROKERAGE_ID]
     dependency: ['std_atlas_broker_master', 'std_beacon_brokerages']
-    data_quality: unique_test
+    data_quality: unique_test, data_valume_abnormal_detection
+    load_mode: merge

@@ -229,3 +229,4 @@ __marimo__/
 *.tfstate.*
 *.tfplan
 .terraform.tfstate.lock.info
+*AGENTS.md
