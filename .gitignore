@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Terraform local downloads, state (including backups), and saved plans.
+# Keep .terraform.lock.hcl in version control. Name saved plans *.tfplan.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform.tfstate.lock.info

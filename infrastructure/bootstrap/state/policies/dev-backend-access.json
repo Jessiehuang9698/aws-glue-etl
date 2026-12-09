@@ -1,0 +1,43 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListEnvironmentState",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:ListBucketVersions"
+      ],
+      "Resource": "arn:aws:s3:::broker-tfstate-730335571595-ca-central-1-an",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "aws-glue-etl/dev/",
+            "aws-glue-etl/dev/terraform.tfstate",
+            "aws-glue-etl/dev/terraform.tfstate.tflock"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ReadWriteState",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::broker-tfstate-730335571595-ca-central-1-an/aws-glue-etl/dev/terraform.tfstate"
+    },
+    {
+      "Sid": "ManageStateLock",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::broker-tfstate-730335571595-ca-central-1-an/aws-glue-etl/dev/terraform.tfstate.tflock"
+    }
+  ]
+}

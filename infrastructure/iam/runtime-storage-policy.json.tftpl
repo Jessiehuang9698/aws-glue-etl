@@ -1,0 +1,12 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "BucketLocation", "Effect": "Allow", "Action": "s3:GetBucketLocation", "Resource": "${bucket_arn}" },
+    {
+      "Sid": "ListDataPaths", "Effect": "Allow", "Action": "s3:ListBucket", "Resource": "${bucket_arn}",
+      "Condition": { "StringLike": { "s3:prefix": ["raw/*", "raw", "scripts/*", "scripts", "std/*/_staging/*", "std/*/_staging", "std/published/*", "std/published"] } }
+    },
+    { "Sid": "ReadInputsAndScripts", "Effect": "Allow", "Action": "s3:GetObject", "Resource": ${jsonencode(concat(jsondecode(source_object_arns), jsondecode(script_object_arns), jsondecode(staging_object_arns), jsondecode(published_object_arns)))} },
+    { "Sid": "WriteStaging", "Effect": "Allow", "Action": ["s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"], "Resource": ${staging_object_arns} }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "BucketLocation",
+      "Effect": "Allow",
+      "Action": "s3:GetBucketLocation",
+      "Resource": "arn:aws:s3:::broker-730335571595-ca-central-1-an"
+    },
+    {
+      "Sid": "ListInputsAndOutputs",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::broker-730335571595-ca-central-1-an",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "raw/atlas_broker_master/*",
+            "raw/atlas_broker_master",
+            "raw/beacon_brokerages/*",
+            "raw/beacon_brokerages",
+            "raw/brokertrack_access_export/*",
+            "raw/brokertrack_access_export",
+            "raw/broker_contacts_excel_export/*",
+            "raw/broker_contacts_excel_export",
+            "artifacts/glue/standardized/std_atlas_broker_master.py",
+            "artifacts/glue/standardized/std_beacon_brokerages.py",
+            "artifacts/glue/standardized/std_brokertrack_access_export.py",
+            "artifacts/glue/standardized/std_broker_contacts_excel_export.py",
+            "artifacts/glue/framework/std_key_check.py",
+            "artifacts/glue/quality/check_std_snapshot.py",
+            "scripts/standardized/std_atlas_broker_master.py",
+            "scripts/standardized/std_beacon_brokerages.py",
+            "scripts/standardized/std_brokertrack_access_export.py",
+            "scripts/standardized/std_broker_contacts_excel_export.py",
+            "scripts/framework/raw_catalog_reader.py",
+            "scripts/framework/std_key_check.py",
+            "scripts/quality/check_std_snapshot.py",
+            "std/atlas_broker_master/_staging/*",
+            "std/atlas_broker_master/_staging",
+            "std/beacon_brokerages/_staging/*",
+            "std/beacon_brokerages/_staging",
+            "std/brokertrack_access_export/_staging/*",
+            "std/brokertrack_access_export/_staging",
+            "std/broker_contacts_excel_export/_staging/*",
+            "std/broker_contacts_excel_export/_staging",
+            "std/published/*",
+            "std/published"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ReadJobInputs",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/raw/atlas_broker_master/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/raw/beacon_brokerages/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/raw/brokertrack_access_export/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/raw/broker_contacts_excel_export/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/standardized/std_atlas_broker_master.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/standardized/std_beacon_brokerages.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/standardized/std_brokertrack_access_export.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/standardized/std_broker_contacts_excel_export.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/framework/std_key_check.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/artifacts/glue/quality/check_std_snapshot.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/standardized/std_atlas_broker_master.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/standardized/std_beacon_brokerages.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/standardized/std_brokertrack_access_export.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/standardized/std_broker_contacts_excel_export.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/framework/raw_catalog_reader.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/framework/std_key_check.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/scripts/quality/check_std_snapshot.py",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/atlas_broker_master/_staging/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/beacon_brokerages/_staging/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/brokertrack_access_export/_staging/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/broker_contacts_excel_export/_staging/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/published/atlas_broker_master/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/published/beacon_brokerages/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/published/brokertrack_access_export/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/published/broker_contacts_excel_export/*"
+      ]
+    },
+    {
+      "Sid": "WriteJobOutputs",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:AbortMultipartUpload",
+        "s3:ListMultipartUploadParts"
+      ],
+      "Resource": [
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/atlas_broker_master/_staging/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/beacon_brokerages/_staging/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/brokertrack_access_export/_staging/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/broker_contacts_excel_export/_staging/*"
+      ]
+    },
+    {
+      "Sid": "CleanSparkOutput",
+      "Effect": "Allow",
+      "Action": "s3:DeleteObject",
+      "Resource": [
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/atlas_broker_master/_staging/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/beacon_brokerages/_staging/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/brokertrack_access_export/_staging/*",
+        "arn:aws:s3:::broker-730335571595-ca-central-1-an/std/broker_contacts_excel_export/_staging/*"
+      ]
+    },
+    {
+      "Sid": "CatalogMetadata",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetDatabase",
+        "glue:GetTable",
+        "glue:GetTables",
+        "glue:CreateTable",
+        "glue:UpdateTable",
+        "glue:GetPartition",
+        "glue:GetPartitions",
+        "glue:BatchGetPartition",
+        "glue:CreatePartition",
+        "glue:BatchCreatePartition",
+        "glue:UpdatePartition"
+      ],
+      "Resource": [
+        "arn:aws:glue:ca-central-1:730335571595:catalog",
+        "arn:aws:glue:ca-central-1:730335571595:database/broker_raw_db",
+        "arn:aws:glue:ca-central-1:730335571595:database/broker_std_db",
+        "arn:aws:glue:ca-central-1:730335571595:table/broker_raw_db/raw_beacon_brokerages",
+        "arn:aws:glue:ca-central-1:730335571595:table/broker_raw_db/raw_brokertrack_access_export",
+        "arn:aws:glue:ca-central-1:730335571595:table/broker_std_db/std_atlas_broker_master",
+        "arn:aws:glue:ca-central-1:730335571595:table/broker_std_db/std_atlas_broker_master_*",
+        "arn:aws:glue:ca-central-1:730335571595:table/broker_std_db/std_beacon_brokerages",
+        "arn:aws:glue:ca-central-1:730335571595:table/broker_std_db/std_beacon_brokerages_*",
+        "arn:aws:glue:ca-central-1:730335571595:table/broker_std_db/std_brokertrack_access_export",
+        "arn:aws:glue:ca-central-1:730335571595:table/broker_std_db/std_brokertrack_access_export_*",
+        "arn:aws:glue:ca-central-1:730335571595:table/broker_std_db/std_broker_contacts_excel_export",
+        "arn:aws:glue:ca-central-1:730335571595:table/broker_std_db/std_broker_contacts_excel_export_*"
+      ]
+    },
+    {
+      "Sid": "RunGlueJobs",
+      "Effect": "Allow",
+      "Action": [
+        "glue:StartJobRun",
+        "glue:GetJobRun",
+        "glue:GetJobRuns",
+        "glue:BatchStopJobRun"
+      ],
+      "Resource": [
+        "arn:aws:glue:ca-central-1:730335571595:job/std_atlas_broker_master",
+        "arn:aws:glue:ca-central-1:730335571595:job/std_beacon_brokerages",
+        "arn:aws:glue:ca-central-1:730335571595:job/std_brokertrack_access_export",
+        "arn:aws:glue:ca-central-1:730335571595:job/std_broker_contacts_excel_export",
+        "arn:aws:glue:ca-central-1:730335571595:job/dq_std_snapshot"
+      ]
+    },
+    {
+      "Sid": "PublishValidatedStandardizedSnapshots",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "arn:aws:iam::730335571595:role/broker_std_publisher"
+    },
+    {
+      "Sid": "RunCrawlerWorkflow",
+      "Effect": "Allow",
+      "Action": "states:StartExecution",
+      "Resource": "arn:aws:states:ca-central-1:730335571595:stateMachine:broker_crawler_runner"
+    },
+    {
+      "Sid": "MonitorCrawlerWorkflow",
+      "Effect": "Allow",
+      "Action": [
+        "states:DescribeExecution",
+        "states:StopExecution"
+      ],
+      "Resource": "arn:aws:states:ca-central-1:730335571595:execution:broker_crawler_runner:*"
+    },
+    {
+      "Sid": "ReceiveCrawlerWorkflowEvents",
+      "Effect": "Allow",
+      "Action": [
+        "events:PutTargets",
+        "events:PutRule",
+        "events:DescribeRule"
+      ],
+      "Resource": "arn:aws:events:ca-central-1:730335571595:rule/StepFunctionsGetEventsForStepFunctionsExecutionRule"
+    },
+    {
+      "Sid": "RunCrawlers",
+      "Effect": "Allow",
+      "Action": [
+        "glue:StartCrawler",
+        "glue:GetCrawler",
+        "glue:ListCrawls"
+      ],
+      "Resource": [
+        "arn:aws:glue:ca-central-1:730335571595:crawler/crawler_raw_beacon_brokerages",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/crawler_raw_brokertrack_access_export",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/std_atlas_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/std_beacon_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/std_brokertrack_crawler",
+        "arn:aws:glue:ca-central-1:730335571595:crawler/std_broker_contacts_crawler"
+      ]
+    },
+    {
+      "Sid": "GlueLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": [
+        "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/jobs/*",
+        "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/crawlers",
+        "arn:aws:logs:ca-central-1:730335571595:log-group:/aws-glue/crawlers:*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "RunCrawlerWorkflow", "Effect": "Allow", "Action": "states:StartExecution", "Resource": "arn:aws:states:${region}:${account_id}:stateMachine:${crawler_workflow_name}" },
+    { "Sid": "MonitorCrawlerWorkflow", "Effect": "Allow", "Action": ["states:DescribeExecution", "states:StopExecution"], "Resource": "arn:aws:states:${region}:${account_id}:execution:${crawler_workflow_name}:*" },
+    { "Sid": "CrawlerWorkflowEvents", "Effect": "Allow", "Action": ["events:PutTargets", "events:PutRule", "events:DescribeRule"], "Resource": "arn:aws:events:${region}:${account_id}:rule/StepFunctionsGetEventsForStepFunctionsExecutionRule" }
+  ]
+}
