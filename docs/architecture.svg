@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="690" viewBox="0 0 1200 690">
+<defs><style>
+.t{font:700 25px Arial;fill:#10243a}.h{font:700 18px Arial;fill:#10243a}.p{font:15px Arial;fill:#29445e}.s{font:13px Arial;fill:#49647e}
+.box{fill:#f5f8fc;stroke:#7893ad;stroke-width:2;rx:14}.blue{fill:#e8f2ff;stroke:#4c83bb;stroke-width:2;rx:14}.gold{fill:#fff5df;stroke:#c99a3b;stroke-width:2;rx:14}.green{fill:#eaf6ef;stroke:#5a9b72;stroke-width:2;rx:14}.line{stroke:#54718c;stroke-width:3;fill:none;marker-end:url(#a)}
+</style><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#54718c"/></marker></defs>
+<rect width="1200" height="690" fill="#ffffff"/>
+<text x="55" y="55" class="t">AWS Glue ETL Framework — Repository Architecture</text>
+<text x="55" y="84" class="s">One AWS account · Separate DEV and PROD data lakes · Shared Terraform and ETL codebase</text>
+<rect x="45" y="115" width="1110" height="525" fill="#fbfcfe" stroke="#b9c8d6" stroke-width="2" rx="20"/>
+<text x="70" y="150" class="h">Scheduling and orchestration</text>
+<rect x="95" y="175" width="250" height="88" class="gold"/>
+<text x="220" y="208" text-anchor="middle" class="h">Amazon EventBridge</text><text x="220" y="233" text-anchor="middle" class="p">Scheduler (optional daily runs)</text>
+<rect x="475" y="175" width="280" height="88" class="blue"/>
+<text x="615" y="208" text-anchor="middle" class="h">AWS Step Functions</text><text x="615" y="233" text-anchor="middle" class="p">Pipeline + crawler workflows</text>
+<path d="M345 219 H475" class="line"/>
+<rect x="850" y="175" width="250" height="88" class="box"/>
+<text x="975" y="208" text-anchor="middle" class="h">AWS Glue Crawlers</text><text x="975" y="233" text-anchor="middle" class="p">Raw and STD catalog updates</text>
+<path d="M755 219 H850" class="line"/>
+<text x="70" y="315" class="h">Data lake (environment-specific S3 bucket)</text>
+<rect x="95" y="345" width="270" height="105" class="box"/>
+<text x="230" y="382" text-anchor="middle" class="h">Raw layer</text><text x="230" y="408" text-anchor="middle" class="p">Source files in S3</text><text x="230" y="429" text-anchor="middle" class="s">CSV / fixed-width / exports</text>
+<rect x="465" y="345" width="270" height="105" class="blue"/>
+<text x="600" y="382" text-anchor="middle" class="h">Standardized layer</text><text x="600" y="408" text-anchor="middle" class="p">AWS Glue PySpark jobs</text><text x="600" y="429" text-anchor="middle" class="s">Clean, transform, publish</text>
+<rect x="835" y="345" width="270" height="105" class="green"/>
+<text x="970" y="382" text-anchor="middle" class="h">Data quality + Catalog</text><text x="970" y="408" text-anchor="middle" class="p">Quality checks and crawler</text><text x="970" y="429" text-anchor="middle" class="s">Validated STD tables</text>
+<path d="M365 398 H465" class="line"/><path d="M735 398 H835" class="line"/>
+<path d="M615 263 V315" class="line"/>
+<text x="70" y="505" class="h">Infrastructure and configuration</text>
+<rect x="95" y="530" width="440" height="75" class="box"/>
+<text x="315" y="560" text-anchor="middle" class="h">Terraform</text><text x="315" y="584" text-anchor="middle" class="p">Provision S3, IAM, Glue, Step Functions, Scheduler</text>
+<rect x="665" y="530" width="440" height="75" class="box"/>
+<text x="885" y="560" text-anchor="middle" class="h">Configuration-driven repository</text><text x="885" y="584" text-anchor="middle" class="p">YAML dataset / table metadata + PySpark scripts</text>
+<text x="600" y="665" text-anchor="middle" class="s">CUR layer metadata is present; curated ETL workflow is a future extension. No Lambda component.</text>
+</svg>
